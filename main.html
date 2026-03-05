@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Visual Explanations</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --white: #ffffff;
+  --border: #dde3f0;
+  --text: #1a1a2e;
+  --muted: #5a6380;
+  --blue: #3b5bdb;
+  --green: #2f9e44;
+  --orange: #e67700;
+  --red: #c92a2a;
+  --purple: #7048e8;
+  --pink: #d6336c;
+  --teal: #0c8599;
+  --code-bg: #1e1e2e;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+}
+
+/* NAV */
+nav {
+  background: var(--blue);
+  padding: 0.75rem 1.5rem;
+  display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 999;
+}
+nav .logo { color: #fff; font-weight: 900; font-size: 1rem; margin-right: 0.5rem; }
+nav a { color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.82rem; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 999px; background: rgba(255,255,255,0.15); transition: all 0.2s; }
+nav a:hover { background: rgba(255,255,255,0.3); color: #fff; }
+
+/* HERO */
+.hero { background: linear-gradient(135deg, #3b5bdb, #7048e8); color: #fff; padding: 2.5rem 1.5rem; text-align: center; }
+.hero h1 { font-size: clamp(1.6rem,4vw,2.4rem); font-weight: 900; }
+.hero p { opacity: 0.85; margin-top: 0.5rem; font-size: 0.95rem; }
+
+/* WRAP */
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 1.2rem 3rem; }
+
+/* SECTION CARD */
+.topic {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-top: 2rem;
+  border: 2px solid var(--border);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.05);
+}
+.topic-header {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border);
+}
+.topic-icon { font-size: 2.2rem; }
+.topic-header h2 { font-size: 1.4rem; font-weight: 900; }
+.topic-header p { font-size: 0.85rem; color: var(--muted); margin-top: 0.2rem; }
+
+h3 { font-size: 1.05rem; font-weight: 800; margin: 1.5rem 0 0.6rem; color: var(--text); }
+h3:first-child { margin-top: 0; }
+p { font-size: 0.9rem; color: var(--muted); margin-bottom: 0.6rem; line-height: 1.7; }
+strong { color: var(--text); }
+
+/* ANALOGY BOX */
+.analogy {
+  background: linear-gradient(135deg, #fff9e6, #fff3cd);
+  border: 2px solid #ffd43b;
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  margin: 0.8rem 0;
+  font-size: 0.88rem;
+  color: #664d03;
+}
+.analogy strong { color: #4a3600; display: block; margin-bottom: 0.2rem; }
+
+/* EXPLANATION BOXES */
+.explain-box {
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  margin: 0.7rem 0;
+  font-size: 0.88rem;
+}
+.ex-blue   { background: #e7f0ff; border-left: 4px solid var(--blue); color: #1a3580; }
+.ex-green  { background: #e6f7ec; border-left: 4px solid var(--green); color: #1a5c2a; }
+.ex-orange { background: #fff4e0; border-left: 4px solid var(--orange); color: #7a3e00; }
+.ex-red    { background: #ffe8e8; border-left: 4px solid var(--red); color: #7a1a1a; }
+.ex-purple { background: #f0ebff; border-left: 4px solid var(--purple); color: #3d1a9e; }
+
+/* CODE + LIVE DEMO SIDE BY SIDE */
+.demo-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+@media(max-width:620px) { .demo-split { grid-template-columns: 1fr; } }
+
+.code-side {
+  background: var(--code-bg);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.code-top {
+  background: #181825;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #7c7f93;
+}
+.code-top span { color: #89b4fa; }
+pre {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.78rem;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  line-height: 1.8;
+  color: #cdd6f4;
+  white-space: pre-wrap;
+}
+.live-side {
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  background: #fafbff;
+}
+.live-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 0.6rem;
+}
+
+/* Syntax */
+.t { color: #f38ba8; }
+.a { color: #89b4fa; }
+.v { color: #a6e3a1; }
+.c { color: #45475a; font-style: italic; }
+.k { color: #cba6f7; }
+.s { color: #a6e3a1; }
+.n { color: #fab387; }
+.p { color: #89dceb; }
+.sel { color: #cba6f7; }
+.fn { color: #89b4fa; }
+
+/* VISUAL CONTAINER DEMO */
+.container-visual {
+  border: 3px solid #3b5bdb;
+  border-radius: 10px;
+  padding: 1rem;
+  margin: 0.8rem 0;
+  position: relative;
+}
+.container-visual > .cv-label {
+  position: absolute;
+  top: -12px; left: 12px;
+  background: #3b5bdb;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+}
+.div-box {
+  border: 2px solid #e67700;
+  background: #fff9f0;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  margin: 0.5rem 0;
+  position: relative;
+}
+.div-box > .dv-label {
+  position: absolute;
+  top: -10px; left: 10px;
+  background: #e67700;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+.section-box {
+  border: 2px solid #2f9e44;
+  background: #f0faf4;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  margin: 0.5rem 0;
+  position: relative;
+}
+.section-box > .sv-label {
+  position: absolute;
+  top: -10px; left: 10px;
+  background: #2f9e44;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+.article-box {
+  border: 2px solid #7048e8;
+  background: #f5f0ff;
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  margin: 0.5rem 0;
+  position: relative;
+}
+.article-box > .av-label {
+  position: absolute;
+  top: -10px; left: 10px;
+  background: #7048e8;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+.span-inline-demo { font-size: 0.9rem; line-height: 2.2; margin: 0.5rem 0; }
+.span-inline-demo .highlight-span { background: #ffe3f1; border: 1.5px solid #d6336c; border-radius: 4px; padding: 0.1rem 0.4rem; color: #c01b55; font-weight: 700; }
+.span-inline-demo .highlight-div  { display: block; background: #e0f0ff; border: 1.5px solid #3b5bdb; border-radius: 4px; padding: 0.3rem 0.6rem; color: #1a3580; font-weight: 700; margin: 0.3rem 0; }
+
+/* FORM DEMO */
+.form-demo {
+  background: #f8faff;
+  border: 2px solid #c5d3f0;
+  border-radius: 10px;
+  padding: 1.2rem;
+  margin: 0.8rem 0;
+}
+.form-demo label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+  margin-top: 0.7rem;
+}
+.form-demo label:first-child { margin-top: 0; }
+.form-demo input[type="text"],
+.form-demo input[type="email"],
+.form-demo input[type="password"],
+.form-demo input[type="number"],
+.form-demo select,
+.form-demo textarea {
+  width: 100%;
+  padding: 0.5rem 0.8rem;
+  border: 1.5px solid #c5d3f0;
+  border-radius: 7px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: white;
+  transition: border 0.2s;
+}
+.form-demo input:focus, .form-demo select:focus, .form-demo textarea:focus {
+  outline: none; border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(59,91,219,0.15);
+}
+.form-demo .radio-row, .form-demo .check-row {
+  display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.3rem;
+}
+.form-demo .radio-row label, .form-demo .check-row label {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-weight: 600; margin-top: 0; cursor: pointer;
+}
+.form-demo button {
+  margin-top: 1rem;
+  padding: 0.55rem 1.5rem;
+  background: var(--blue);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.form-demo button:hover { background: #2f4bc2; }
+
+/* CSS CONNECTION DEMO */
+.css-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.css-flow .flow-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.step-num {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-weight: 900;
+  font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+.step-content { flex: 1; }
+.step-content h4 { font-size: 0.95rem; font-weight: 800; margin-bottom: 0.2rem; }
+.step-content p { font-size: 0.84rem; }
+
+/* METHOD CARDS */
+.method-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 0.8rem; margin: 1rem 0; }
+@media(max-width:580px) { .method-cards { grid-template-columns: 1fr; } }
+.method-card {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+}
+.mc-head {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.mc1 .mc-head { background: #e7f0ff; color: #1a3580; }
+.mc2 .mc-head { background: #e6f7ec; color: #1a5c2a; }
+.mc3 .mc-head { background: #fff4e0; color: #7a3e00; }
+.mc-body { padding: 0.7rem 0.9rem; font-size: 0.8rem; background: white; color: var(--muted); }
+
+/* COMPARISON TABLE */
+table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.85rem; }
+th { background: #e7f0ff; padding: 0.6rem 0.9rem; text-align: left; border: 1.5px solid #c5d3f0; font-weight: 800; color: #1a3580; }
+td { padding: 0.6rem 0.9rem; border: 1.5px solid var(--border); color: var(--muted); vertical-align: top; }
+tr:nth-child(even) td { background: #fafbff; }
+
+/* INTERACTIVE TOGGLE */
+.interactive-demo {
+  background: #f0f4ff;
+  border: 2px solid #c5d3f0;
+  border-radius: 12px;
+  padding: 1.2rem;
+  margin: 1rem 0;
+}
+.interactive-demo h4 { font-size: 0.9rem; font-weight: 800; margin-bottom: 0.8rem; color: var(--text); }
+.demo-btn {
+  padding: 0.4rem 1rem;
+  border: none;
+  border-radius: 7px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.82rem;
+  cursor: pointer;
+  margin: 0.3rem;
+  transition: all 0.2s;
+}
+.btn-blue   { background: #3b5bdb; color: white; }
+.btn-green  { background: #2f9e44; color: white; }
+.btn-orange { background: #e67700; color: white; }
+.btn-red    { background: #c92a2a; color: white; }
+#demo-target {
+  margin-top: 0.8rem;
+  padding: 1rem;
+  background: white;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--muted);
+  min-height: 60px;
+  transition: all 0.3s;
+}
+
+/* SPAN DEMO INTERACTIVE */
+#span-target { display: inline; }
+.span-demo-area {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  font-size: 0.95rem;
+  line-height: 2;
+  margin: 0.8rem 0;
+}
+
+/* BREADCRUMB NAV */
+.breadcrumb {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.breadcrumb span { color: var(--blue); font-weight: 700; }
+
+/* FORM FIELD ANNOTATIONS */
+.field-explain {
+  display: flex; align-items: flex-start; gap: 0.8rem;
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 0.7rem 1rem;
+  margin: 0.5rem 0;
+}
+.fe-icon { font-size: 1.4rem; flex-shrink: 0; }
+.fe-text h4 { font-size: 0.85rem; font-weight: 800; margin-bottom: 0.1rem; }
+.fe-text p { font-size: 0.8rem; color: var(--muted); margin: 0; }
+
+/* DIVIDER */
+hr { border: none; border-top: 2px dashed var(--border); margin: 1.5rem 0; }
+
+/* CALLOUT */
+.callout {
+  padding: 0.9rem 1.1rem;
+  border-radius: 10px;
+  margin: 0.8rem 0;
+  font-size: 0.87rem;
+}
+.c-tip  { background: #e7f0ff; border-left: 4px solid var(--blue); color: #1a3580; }
+.c-warn { background: #fff4e0; border-left: 4px solid var(--orange); color: #7a3e00; }
+.c-trap { background: #ffe8e8; border-left: 4px solid var(--red); color: #7a1a1a; }
+.callout strong { display: block; font-weight: 800; margin-bottom: 0.2rem; }
+
+code { font-family: 'Fira Code', monospace; background: #f0f0f8; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.82em; color: #c92a2a; }
+
+footer { text-align: center; padding: 2rem; color: var(--muted); font-size: 0.82rem; border-top: 2px solid var(--border); margin-top: 2rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">🎓 Visual Guide</span>
+  <a href="#forms">📋 Forms</a>
+  <a href="#containers">📦 div vs section</a>
+  <a href="#css-connect">🔗 Connect CSS</a>
+  <a href="#span">✏️ span & inline</a>
+</nav>
+
+<div class="hero">
+  <h1>🎯 Live Visual Explanations</h1>
+  <p>Forms · div vs section vs article · How CSS connects · span & inline — all with real examples you can see!</p>
+</div>
+
+<div class="wrap">
+
+<!-- ══════════════════════════════════════
+     TOPIC 1 — FORMS
+══════════════════════════════════════ -->
+<div class="topic" id="forms">
+  <div class="topic-header">
+    <div class="topic-icon">📋</div>
+    <div>
+      <h2 style="color:#3b5bdb">HTML Forms — Full Explanation</h2>
+      <p>Forms are how users send data to a website — like login, signup, contact forms.</p>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <strong>🧠 Real Life Analogy</strong>
+    A form in HTML is exactly like a paper form you fill out at a hospital or bank. It has blank spaces (inputs), checkboxes, dropdown menus — and a submit button to send it.
+  </div>
+
+  <h3>The &lt;form&gt; tag — The Outer Wrapper</h3>
+  <p>Everything inside a form goes inside the <code>&lt;form&gt;</code> tag. It has two key attributes:</p>
+
+  <div class="demo-split">
+    <div class="code-side">
+      <div class="code-top"><span>HTML</span> — form tag</div>
+      <pre><span class="t">&lt;form</span> <span class="a">action=</span><span class="v">"login.php"</span>
+      <span class="a">method=</span><span class="v">"post"</span><span class="t">&gt;</span>
+
+  <span class="c">&lt;!-- inputs go here --&gt;</span>
+
+<span class="t">&lt;/form&gt;</span></pre>
+    </div>
+    <div class="live-side">
+      <div class="live-label">📖 What they mean</div>
+      <div class="field-explain" style="margin-top:0">
+        <div class="fe-icon">🎯</div>
+        <div class="fe-text">
+          <h4>action = "login.php"</h4>
+          <p>WHERE to send the data. Which page/server receives it.</p>
+        </div>
+      </div>
+      <div class="field-explain">
+        <div class="fe-icon">📬</div>
+        <div class="fe-text">
+          <h4>method = "get" or "post"</h4>
+          <p><strong>get</strong> → data shows in URL (for search) <br><strong>post</strong> → data hidden (for passwords!)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+  <h3>All Form Input Types — With Live Demo!</h3>
+  <p>The <code>&lt;input&gt;</code> tag uses <code>type=""</code> to change what kind of field it shows.</p>
+
+  <div class="demo-split">
+    <div class="code-side">
+      <div class="code-top"><span>HTML</span> — all input types</div>
+      <pre><span class="c">&lt;!-- TEXT — single line --&gt;</span>
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"text"</span>
+       <span class="a">placeholder=</span><span class="v">"Enter name"</span><span class="t">&gt;</span>
+
+<span class="c">&lt;!-- PASSWORD — hides typing --&gt;</span>
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"password"</span><span class="t">&gt;</span>
+
+<span class="c">&lt;!-- EMAIL — validates @ --&gt;</span>
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"email"</span><span class="t">&gt;</span>
+
+<span class="c">&lt;!-- NUMBER — only numbers --&gt;</span>
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"number"</span>
+       <span class="a">min=</span><span class="v">"1"</span> <span class="a">max=</span><span class="v">"100"</span><span class="t">&gt;</span>
+
+<span class="c">&lt;!-- CHECKBOX — tick boxes --&gt;</span>
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"checkbox"</span><span class="t">&gt;</span> Cricket
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"checkbox"</span><span class="t">&gt;</span> Football
+
+<span class="c">&lt;!-- RADIO — pick only one --&gt;</span>
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"radio"</span>
+       <span class="a">name=</span><span class="v">"gender"</span><span class="t">&gt;</span> Male
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"radio"</span>
+       <span class="a">name=</span><span class="v">"gender"</span><span class="t">&gt;</span> Female
+
+<span class="c">&lt;!-- SUBMIT BUTTON --&gt;</span>
+<span class="t">&lt;input</span> <span class="a">type=</span><span class="v">"submit"</span>
+       <span class="a">value=</span><span class="v">"Send"</span><span class="t">&gt;</span></pre>
+    </div>
+    <div class="live-side">
+      <div class="live-label">👁 This is what it looks like</div>
+      <div class="form-demo">
+        <label>Text input:</label>
+        <input type="text" placeholder="Enter name">
+        <label>Password:</label>
+        <input type="password" placeholder="Hidden text">
+        <label>Email:</label>
+        <input type="email" placeholder="you@email.com">
+        <label>Number (1-100):</label>
+        <input type="number" min="1" max="100" placeholder="42">
+        <label>Checkboxes (pick many):</label>
+        <div class="check-row">
+          <label><input type="checkbox"> Cricket</label>
+          <label><input type="checkbox"> Football</label>
+          <label><input type="checkbox"> Chess</label>
+        </div>
+        <label>Radio (pick only ONE):</label>
+        <div class="radio-row">
+          <label><input type="radio" name="gender"> Male</label>
+          <label><input type="radio" name="gender"> Female</label>
+          <label><input type="radio" name="gender"> Other</label>
+        </div>
+        <button type="button">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <h3>Dropdown, Textarea, and Label</h3>
+  <div class="demo-split">
+    <div class="code-side">
+      <div class="code-top"><span>HTML</span></div>
+      <pre><span class="c">&lt;!-- LABEL — names the field --&gt;</span>
+<span class="t">&lt;label</span> <span class="a">for=</span><span class="v">"city"</span><span class="t">&gt;</span>City:<span class="t">&lt;/label&gt;</span>
+
+<span class="c">&lt;!-- DROPDOWN --&gt;</span>
+<span class="t">&lt;select</span> <span class="a">id=</span><span class="v">"city"</span><span class="t">&gt;</span>
+  <span class="t">&lt;option</span> <span class="a">value=</span><span class="v">"che"</span><span class="t">&gt;</span>Chennai<span class="t">&lt;/option&gt;</span>
+  <span class="t">&lt;option</span> <span class="a">value=</span><span class="v">"mum"</span><span class="t">&gt;</span>Mumbai<span class="t">&lt;/option&gt;</span>
+  <span class="t">&lt;option</span> <span class="a">value=</span><span class="v">"del"</span><span class="t">&gt;</span>Delhi<span class="t">&lt;/option&gt;</span>
+<span class="t">&lt;/select&gt;</span>
+
+<span class="c">&lt;!-- TEXTAREA — multiline --&gt;</span>
+<span class="t">&lt;textarea</span>
+  <span class="a">rows=</span><span class="v">"4"</span>
+  <span class="a">cols=</span><span class="v">"30"</span>
+  <span class="a">placeholder=</span><span class="v">"Write here..."</span><span class="t">&gt;</span>
+<span class="t">&lt;/textarea&gt;</span></pre>
+    </div>
+    <div class="live-side">
+      <div class="live-label">👁 Live preview</div>
+      <div class="form-demo">
+        <label for="city">City:</label>
+        <select id="city">
+          <option value="che">Chennai</option>
+          <option value="mum">Mumbai</option>
+          <option value="del">Delhi</option>
+          <option value="pud">Puducherry</option>
+        </select>
+        <label>Message:</label>
+        <textarea rows="4" placeholder="Write your message here..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout c-trap">
+    <strong>🚨 KEY DIFFERENCE — checkbox vs radio</strong>
+    Checkbox = you can select MANY options at once (like choosing hobbies)<br>
+    Radio = you can only select ONE option (like choosing gender — Male OR Female, not both!)<br>
+    <strong>For radio to work as a group, they MUST have the same <code>name</code> attribute!</strong>
+  </div>
+
+  <div class="callout c-warn">
+    <strong>⚠️ What does &lt;label for="id"&gt; do?</strong>
+    The <code>for</code> attribute links the label to an input using its <code>id</code>. This means clicking the label text also clicks/focuses the input. It's great for usability!
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     TOPIC 2 — div vs section vs article
+══════════════════════════════════════ -->
+<div class="topic" id="containers">
+  <div class="topic-header">
+    <div class="topic-icon">📦</div>
+    <div>
+      <h2 style="color:#2f9e44">div vs section vs article vs span</h2>
+      <p>These all group content — but they mean different things to the browser and search engines.</p>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <strong>🧠 Think of a Newspaper</strong>
+    The whole newspaper = <code>&lt;body&gt;</code><br>
+    A section like "Sports" or "Politics" = <code>&lt;section&gt;</code><br>
+    One individual article inside that section = <code>&lt;article&gt;</code><br>
+    A plain box with no meaning = <code>&lt;div&gt;</code><br>
+    Highlighting one word inside a sentence = <code>&lt;span&gt;</code>
+  </div>
+
+  <h3>Visual difference — See it live!</h3>
+
+  <div class="container-visual">
+    <div class="cv-label">&lt;body&gt; — The whole page</div>
+    <br>
+    <div class="section-box" style="margin-top:0.5rem">
+      <div class="sv-label">&lt;section&gt; — "Sports Section"</div>
+      <br>
+      <div class="article-box">
+        <div class="av-label">&lt;article&gt; — "Cricket News"</div>
+        <p style="font-size:0.82rem; margin:0.5rem 0 0">India won the match. The team played <span style="background:#ffe3f1; border:1.5px solid #d6336c; border-radius:4px; padding:0.1rem 0.4rem; color:#c01b55; font-weight:700">&lt;span&gt;brilliantly&lt;/span&gt;</span> today.</p>
+      </div>
+      <div class="article-box" style="margin-top:0.8rem">
+        <div class="av-label">&lt;article&gt; — "Football News"</div>
+        <p style="font-size:0.82rem; margin:0.5rem 0 0">Team scored 3 goals in the final match.</p>
+      </div>
+    </div>
+    <div class="section-box">
+      <div class="sv-label">&lt;section&gt; — "Technology Section"</div>
+      <br>
+      <div class="div-box">
+        <div class="dv-label">&lt;div&gt; — just a box for layout</div>
+        <p style="font-size:0.82rem; margin:0.5rem 0 0">New phone launched today. Price: ₹50,000</p>
+      </div>
+    </div>
+  </div>
+
+  <h3>The Full Comparison Table</h3>
+  <table>
+    <tr><th>Tag</th><th>Meaning</th><th>Use When...</th><th>Type</th></tr>
+    <tr>
+      <td><code>&lt;div&gt;</code></td>
+      <td>No meaning — just a generic container box</td>
+      <td>You just need to group things for styling/layout. No special meaning needed.</td>
+      <td>Block</td>
+    </tr>
+    <tr>
+      <td><code>&lt;section&gt;</code></td>
+      <td>A themed section of the page</td>
+      <td>You have a group of related content with a clear topic (like "About", "Services", "Contact")</td>
+      <td>Block</td>
+    </tr>
+    <tr>
+      <td><code>&lt;article&gt;</code></td>
+      <td>A standalone, self-contained piece</td>
+      <td>The content could be taken out and still make sense on its own — like a blog post, news item, comment</td>
+      <td>Block</td>
+    </tr>
+    <tr>
+      <td><code>&lt;header&gt;</code></td>
+      <td>Top of the page or section</td>
+      <td>Logo, navigation, site title goes here</td>
+      <td>Block</td>
+    </tr>
+    <tr>
+      <td><code>&lt;footer&gt;</code></td>
+      <td>Bottom of the page</td>
+      <td>Copyright, links, contact info at the bottom</td>
+      <td>Block</td>
+    </tr>
+    <tr>
+      <td><code>&lt;nav&gt;</code></td>
+      <td>Navigation links</td>
+      <td>Menu, links to other pages</td>
+      <td>Block</td>
+    </tr>
+    <tr>
+      <td><code>&lt;main&gt;</code></td>
+      <td>Main content of the page</td>
+      <td>The primary content — only ONE per page</td>
+      <td>Block</td>
+    </tr>
+    <tr>
+      <td><code>&lt;aside&gt;</code></td>
+      <td>Side content</td>
+      <td>Sidebars, ads, related articles (not the main point)</td>
+      <td>Block</td>
+    </tr>
+    <tr>
+      <td><code>&lt;span&gt;</code></td>
+      <td>No meaning — inline container</td>
+      <td>You need to style/target a specific word or part of text inline</td>
+      <td>Inline</td>
+    </tr>
+  </table>
+
+  <div class="callout c-tip">
+    <strong>💡 Simple Rule to Decide Which to Use</strong>
+    Ask yourself: <strong>"Does this content have a clear meaning/purpose?"</strong><br>
+    Yes + it's a topic/theme → use <code>&lt;section&gt;</code><br>
+    Yes + it's a standalone piece (blog/article/comment) → use <code>&lt;article&gt;</code><br>
+    No / just for layout → use <code>&lt;div&gt;</code><br>
+    For inline text styling → use <code>&lt;span&gt;</code>
+  </div>
+
+  <h3>Code Example — Real webpage structure</h3>
+  <div class="code-side" style="border-radius:10px">
+    <div class="code-top"><span>HTML</span> — Complete webpage structure</div>
+    <pre><span class="t">&lt;body&gt;</span>
+
+  <span class="t">&lt;header&gt;</span>                    <span class="c">&lt;!-- TOP of page --&gt;</span>
+    <span class="t">&lt;h1&gt;</span>My Blog<span class="t">&lt;/h1&gt;</span>
+    <span class="t">&lt;nav&gt;</span>
+      <span class="t">&lt;a</span> <span class="a">href=</span><span class="v">"/"</span><span class="t">&gt;</span>Home<span class="t">&lt;/a&gt;</span>
+      <span class="t">&lt;a</span> <span class="a">href=</span><span class="v">"/about"</span><span class="t">&gt;</span>About<span class="t">&lt;/a&gt;</span>
+    <span class="t">&lt;/nav&gt;</span>
+  <span class="t">&lt;/header&gt;</span>
+
+  <span class="t">&lt;main&gt;</span>                      <span class="c">&lt;!-- MAIN content --&gt;</span>
+
+    <span class="t">&lt;section&gt;</span>                  <span class="c">&lt;!-- TECH section --&gt;</span>
+      <span class="t">&lt;h2&gt;</span>Tech News<span class="t">&lt;/h2&gt;</span>
+
+      <span class="t">&lt;article&gt;</span>               <span class="c">&lt;!-- one standalone news item --&gt;</span>
+        <span class="t">&lt;h3&gt;</span>New iPhone Released<span class="t">&lt;/h3&gt;</span>
+        <span class="t">&lt;p&gt;</span>Apple launched a
+          <span class="t">&lt;span</span> <span class="a">class=</span><span class="v">"highlight"</span><span class="t">&gt;</span>revolutionary<span class="t">&lt;/span&gt;</span>
+          new phone today.
+        <span class="t">&lt;/p&gt;</span>
+      <span class="t">&lt;/article&gt;</span>
+
+      <span class="t">&lt;article&gt;</span>               <span class="c">&lt;!-- another news item --&gt;</span>
+        <span class="t">&lt;h3&gt;</span>AI Update<span class="t">&lt;/h3&gt;</span>
+        <span class="t">&lt;p&gt;</span>New AI model released.<span class="t">&lt;/p&gt;</span>
+      <span class="t">&lt;/article&gt;</span>
+
+    <span class="t">&lt;/section&gt;</span>
+
+    <span class="t">&lt;div</span> <span class="a">class=</span><span class="v">"ad-box"</span><span class="t">&gt;</span>       <span class="c">&lt;!-- div for layout only --&gt;</span>
+      Advertisement here
+    <span class="t">&lt;/div&gt;</span>
+
+  <span class="t">&lt;/main&gt;</span>
+
+  <span class="t">&lt;footer&gt;</span>                    <span class="c">&lt;!-- BOTTOM of page --&gt;</span>
+    <span class="t">&lt;p&gt;</span>&copy; 2025 My Blog<span class="t">&lt;/p&gt;</span>
+  <span class="t">&lt;/footer&gt;</span>
+
+<span class="t">&lt;/body&gt;</span></pre>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     TOPIC 3 — HOW CSS CONNECTS TO HTML
+══════════════════════════════════════ -->
+<div class="topic" id="css-connect">
+  <div class="topic-header">
+    <div class="topic-icon">🔗</div>
+    <div>
+      <h2 style="color:#e67700">How CSS Connects to HTML — 3 Methods</h2>
+      <p>You write CSS separately — but you need to LINK it to HTML. Here's exactly how.</p>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <strong>🧠 Analogy — The Mannequin and the Clothes</strong>
+    HTML is the mannequin (structure). CSS is the clothes (style). You need to DRESS the mannequin by connecting them.
+    There are 3 ways to do it — like stitching clothes directly on, carrying them in a bag, or hanging them in a wardrobe.
+  </div>
+
+  <div class="method-cards">
+    <div class="method-card mc1">
+      <div class="mc-head">Method 1 — Inline</div>
+      <div class="mc-body">CSS written directly on the tag using <code>style=""</code>. Highest priority but not reusable.</div>
+    </div>
+    <div class="method-card mc2">
+      <div class="mc-head">Method 2 — Internal</div>
+      <div class="mc-body">CSS inside a <code>&lt;style&gt;</code> tag in <code>&lt;head&gt;</code>. Only applies to that page.</div>
+    </div>
+    <div class="method-card mc3">
+      <div class="mc-head">Method 3 — External</div>
+      <div class="mc-body">Separate <code>.css</code> file linked with <code>&lt;link&gt;</code>. Best for real websites.</div>
+    </div>
+  </div>
+
+  <h3>Method 1 — Inline CSS (directly on the tag)</h3>
+  <div class="demo-split">
+    <div class="code-side">
+      <div class="code-top"><span>HTML</span> — inline style attribute</div>
+      <pre><span class="t">&lt;p</span> <span class="a">style=</span><span class="v">"color: red;
+       font-size: 24px;
+       background: yellow;"</span><span class="t">&gt;</span>
+  Hello World
+<span class="t">&lt;/p&gt;</span>
+
+<span class="t">&lt;h1</span> <span class="a">style=</span><span class="v">"color: blue;"</span><span class="t">&gt;</span>
+  Blue Heading
+<span class="t">&lt;/h1&gt;</span></pre>
+    </div>
+    <div class="live-side">
+      <div class="live-label">👁 Result</div>
+      <p style="color:red; font-size:22px; background:yellow; padding:0.3rem 0.6rem; border-radius:5px; display:inline-block">Hello World</p>
+      <h1 style="color:blue; font-size:1.4rem; margin-top:0.5rem">Blue Heading</h1>
+      <p style="font-size:0.78rem; margin-top:0.8rem; color:#e67700">⚠️ Problem: You have to repeat styles on EVERY element. Not reusable!</p>
+    </div>
+  </div>
+
+  <h3>Method 2 — Internal CSS (in the &lt;head&gt;)</h3>
+  <div class="demo-split">
+    <div class="code-side">
+      <div class="code-top"><span>HTML</span> — style tag in head</div>
+      <pre><span class="t">&lt;head&gt;</span>
+  <span class="t">&lt;style&gt;</span>
+    <span class="c">/* Write CSS rules here */</span>
+
+    <span class="sel">p</span> {
+      <span class="p">color</span>: <span class="v">red</span>;
+      <span class="p">font-size</span>: <span class="v">20px</span>;
+    }
+
+    <span class="sel">.blue-text</span> {
+      <span class="p">color</span>: <span class="v">blue</span>;
+    }
+
+    <span class="sel">#title</span> {
+      <span class="p">background</span>: <span class="v">yellow</span>;
+    }
+  <span class="t">&lt;/style&gt;</span>
+<span class="t">&lt;/head&gt;</span>
+<span class="t">&lt;body&gt;</span>
+  <span class="t">&lt;p&gt;</span>This is red<span class="t">&lt;/p&gt;</span>
+  <span class="t">&lt;p</span> <span class="a">class=</span><span class="v">"blue-text"</span><span class="t">&gt;</span>Blue<span class="t">&lt;/p&gt;</span>
+  <span class="t">&lt;h1</span> <span class="a">id=</span><span class="v">"title"</span><span class="t">&gt;</span>Yellow bg<span class="t">&lt;/h1&gt;</span>
+<span class="t">&lt;/body&gt;</span></pre>
+    </div>
+    <div class="live-side">
+      <div class="live-label">👁 Result</div>
+      <p style="color:red; font-size:18px">This is red</p>
+      <p style="color:blue; font-size:18px">Blue</p>
+      <h1 style="background:yellow; font-size:1.2rem; padding:0.2rem 0.5rem; border-radius:4px; display:inline-block">Yellow bg</h1>
+      <p style="font-size:0.78rem; margin-top:0.8rem; color:#2f9e44">✅ Better! One rule styles all matching elements. But only works for this ONE page.</p>
+    </div>
+  </div>
+
+  <h3>Method 3 — External CSS (best practice! ⭐)</h3>
+  <p>You create a <strong>separate file</strong> called <code>style.css</code>, and link it to your HTML. One CSS file can style hundreds of HTML pages!</p>
+
+  <div class="demo-split">
+    <div class="code-side">
+      <div class="code-top"><span>HTML file</span> — index.html</div>
+      <pre><span class="t">&lt;head&gt;</span>
+  <span class="c">&lt;!-- This line CONNECTS the CSS file --&gt;</span>
+  <span class="t">&lt;link</span>
+    <span class="a">rel=</span><span class="v">"stylesheet"</span>
+    <span class="a">href=</span><span class="v">"style.css"</span><span class="t">&gt;</span>
+<span class="t">&lt;/head&gt;</span>
+<span class="t">&lt;body&gt;</span>
+  <span class="t">&lt;h1&gt;</span>Big Title<span class="t">&lt;/h1&gt;</span>
+  <span class="t">&lt;p</span> <span class="a">class=</span><span class="v">"intro"</span><span class="t">&gt;</span>Hello!<span class="t">&lt;/p&gt;</span>
+<span class="t">&lt;/body&gt;</span></pre>
+    </div>
+    <div class="code-side">
+      <div class="code-top"><span>CSS file</span> — style.css (separate file!)</div>
+      <pre><span class="c">/* This is style.css */</span>
+
+<span class="sel">h1</span> {
+  <span class="p">color</span>: <span class="v">darkblue</span>;
+  <span class="p">font-size</span>: <span class="v">36px</span>;
+  <span class="p">text-align</span>: <span class="v">center</span>;
+}
+
+<span class="sel">.intro</span> {
+  <span class="p">color</span>: <span class="v">gray</span>;
+  <span class="p">font-size</span>: <span class="v">18px</span>;
+  <span class="p">margin</span>: <span class="v">20px</span>;
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout c-tip">
+    <strong>💡 How the &lt;link&gt; tag works</strong>
+    <code>rel="stylesheet"</code> — tells browser "this is a CSS file"<br>
+    <code>href="style.css"</code> — the path to your CSS file. If it's in the same folder, just write the filename. If it's in a folder: <code>href="css/style.css"</code>
+  </div>
+
+  <h3>🎮 Interactive Demo — See CSS in action!</h3>
+  <div class="interactive-demo">
+    <h4>Click the buttons to change how the box looks:</h4>
+    <button class="demo-btn btn-blue" onclick="changeDemo('blue')">Make it Blue</button>
+    <button class="demo-btn btn-green" onclick="changeDemo('green')">Make it Green</button>
+    <button class="demo-btn btn-orange" onclick="changeDemo('big')">Make it Big</button>
+    <button class="demo-btn btn-red" onclick="changeDemo('reset')">Reset</button>
+    <div id="demo-target">
+      👈 Click a button to see CSS change my style in real time! This is exactly what CSS does to HTML elements.
+    </div>
+  </div>
+
+  <h3>Summary — Priority Order</h3>
+  <table>
+    <tr><th>Method</th><th>Priority</th><th>Reusable?</th><th>Best for...</th></tr>
+    <tr><td>Inline <code>style=""</code></td><td>⭐⭐⭐ Highest</td><td>❌ No</td><td>One-off quick fixes</td></tr>
+    <tr><td>Internal <code>&lt;style&gt;</code></td><td>⭐⭐ Medium</td><td>Only this page</td><td>Small single-page projects</td></tr>
+    <tr><td>External <code>.css file</code></td><td>⭐ Lowest</td><td>✅ Many pages</td><td>Real websites (best practice)</td></tr>
+  </table>
+
+</div>
+
+<!-- ══════════════════════════════════════
+     TOPIC 4 — SPAN AND INLINE
+══════════════════════════════════════ -->
+<div class="topic" id="span">
+  <div class="topic-header">
+    <div class="topic-icon">✏️</div>
+    <div>
+      <h2 style="color:#7048e8">span &amp; Inline Elements — The Full Picture</h2>
+      <p>The difference between block and inline is the most important layout concept in HTML.</p>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <strong>🧠 The Best Analogy Ever</strong>
+    Imagine writing on paper.<br>
+    <strong>Block element</strong> = a full paragraph. It takes the whole line. The next thing starts on a NEW line below.<br>
+    <strong>Inline element</strong> = a single word within the paragraph. It stays on the SAME line. It only takes as much space as the word itself.
+  </div>
+
+  <h3>Block vs Inline — Visual Proof</h3>
+
+  <div class="demo-split">
+    <div class="code-side">
+      <div class="code-top"><span>HTML</span> — block vs inline</div>
+      <pre><span class="c">&lt;!-- BLOCK — each starts new line --&gt;</span>
+<span class="t">&lt;div&gt;</span>I am a div<span class="t">&lt;/div&gt;</span>
+<span class="t">&lt;div&gt;</span>I am another div<span class="t">&lt;/div&gt;</span>
+<span class="t">&lt;div&gt;</span>I am a third div<span class="t">&lt;/div&gt;</span>
+
+<span class="c">&lt;!-- INLINE — all stay on same line --&gt;</span>
+<span class="t">&lt;span&gt;</span>I am a span<span class="t">&lt;/span&gt;</span>
+<span class="t">&lt;span&gt;</span>I am span 2<span class="t">&lt;/span&gt;</span>
+<span class="t">&lt;span&gt;</span>I am span 3<span class="t">&lt;/span&gt;</span></pre>
+    </div>
+    <div class="live-side">
+      <div class="live-label">👁 This is how they render</div>
+      <div style="font-size:0.85rem">
+        <p style="font-size:0.75rem; font-weight:700; color:#c92a2a; margin-bottom:0.4rem">BLOCK — each on its own line:</p>
+        <div style="background:#e0f0ff; border:2px solid #3b5bdb; border-radius:5px; padding:0.3rem 0.7rem; margin:0.2rem 0; color:#1a3580; font-weight:700">&lt;div&gt; I am a div &lt;/div&gt;</div>
+        <div style="background:#e0f0ff; border:2px solid #3b5bdb; border-radius:5px; padding:0.3rem 0.7rem; margin:0.2rem 0; color:#1a3580; font-weight:700">&lt;div&gt; I am another div &lt;/div&gt;</div>
+        <div style="background:#e0f0ff; border:2px solid #3b5bdb; border-radius:5px; padding:0.3rem 0.7rem; margin:0.2rem 0; color:#1a3580; font-weight:700">&lt;div&gt; I am a third div &lt;/div&gt;</div>
+        <br>
+        <p style="font-size:0.75rem; font-weight:700; color:#2f9e44; margin-bottom:0.4rem">INLINE — all on one line:</p>
+        <span style="background:#ffe3f1; border:1.5px solid #d6336c; border-radius:4px; padding:0.2rem 0.5rem; color:#c01b55; font-weight:700; margin:0 2px">span 1</span>
+        <span style="background:#ffe3f1; border:1.5px solid #d6336c; border-radius:4px; padding:0.2rem 0.5rem; color:#c01b55; font-weight:700; margin:0 2px">span 2</span>
+        <span style="background:#ffe3f1; border:1.5px solid #d6336c; border-radius:4px; padding:0.2rem 0.5rem; color:#c01b55; font-weight:700; margin:0 2px">span 3</span>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+  <h3>What is &lt;span&gt; used for?</h3>
+  <p><code>&lt;span&gt;</code> is an inline container with NO meaning. You use it to style or target a specific word or phrase inside text — without breaking the line!</p>
+
+  <div class="demo-split">
+    <div class="code-side">
+      <div class="code-top"><span>HTML + CSS</span> — span in real use</div>
+      <pre><span class="c">/* CSS */</span>
+<span class="sel">.red</span>   { <span class="p">color</span>: <span class="v">red</span>; <span class="p">font-weight</span>: <span class="v">bold</span>; }
+<span class="sel">.badge</span> {
+  <span class="p">background</span>: <span class="v">gold</span>;
+  <span class="p">padding</span>: <span class="v">2px 8px</span>;
+  <span class="p">border-radius</span>: <span class="v">4px</span>;
+}
+<span class="sel">.big</span>   { <span class="p">font-size</span>: <span class="v">24px</span>; }
+
+<span class="c">&lt;!-- HTML --&gt;</span>
+<span class="t">&lt;p&gt;</span>
+  The price is
+  <span class="t">&lt;span</span> <span class="a">class=</span><span class="v">"red"</span><span class="t">&gt;</span>₹999<span class="t">&lt;/span&gt;</span>
+  only!
+<span class="t">&lt;/p&gt;</span>
+
+<span class="t">&lt;p&gt;</span>
+  Status:
+  <span class="t">&lt;span</span> <span class="a">class=</span><span class="v">"badge"</span><span class="t">&gt;</span>NEW<span class="t">&lt;/span&gt;</span>
+<span class="t">&lt;/p&gt;</span>
+
+<span class="t">&lt;p&gt;</span>
+  Score:
+  <span class="t">&lt;span</span> <span class="a">class=</span><span class="v">"big"</span><span class="t">&gt;</span>95%<span class="t">&lt;/span&gt;</span>
+  Great!
+<span class="t">&lt;/p&gt;</span></pre>
+    </div>
+    <div class="live-side">
+      <div class="live-label">👁 Result — notice everything stays inline!</div>
+      <p style="font-size:1rem; margin:0.5rem 0">The price is <span style="color:red; font-weight:800">₹999</span> only!</p>
+      <p style="font-size:1rem; margin:0.5rem 0">Status: <span style="background:gold; padding:2px 10px; border-radius:4px; font-weight:800; font-size:0.82rem">NEW</span></p>
+      <p style="font-size:1rem; margin:0.5rem 0">Score: <span style="font-size:1.6rem; font-weight:900; color:#3b5bdb">95%</span> Great!</p>
+      <p style="font-size:0.78rem; color:#2f9e44; margin-top:0.8rem">✅ The styled part stays IN the sentence — the line doesn't break!</p>
+    </div>
+  </div>
+
+  <hr>
+  <h3>Block vs Inline — Complete List</h3>
+  <div class="demo-split">
+    <div class="explain-box ex-blue" style="font-size:0.85rem">
+      <strong style="display:block; margin-bottom:0.5rem; font-size:0.9rem">📦 BLOCK elements</strong>
+      Start on a new line. Take full width.<br>
+      Can have width/height set.<br>
+      Can contain block and inline.<br><br>
+      <strong>Tags:</strong> div, p, h1-h6, ul, ol, li, table, form, header, footer, section, article, nav, main, aside, blockquote, hr, br*
+    </div>
+    <div class="explain-box ex-purple" style="font-size:0.85rem">
+      <strong style="display:block; margin-bottom:0.5rem; font-size:0.9rem">✏️ INLINE elements</strong>
+      Stay on same line. Take only needed width.<br>
+      Cannot set width/height (mostly).<br>
+      Should only contain inline elements.<br><br>
+      <strong>Tags:</strong> span, a, b, i, strong, em, u, small, mark, del, code, label, button, input, select, textarea, img
+    </div>
+  </div>
+
+  <h3>🎮 Interactive Demo — See the difference!</h3>
+  <div class="interactive-demo">
+    <h4>This text has styled span (inline) vs div (block) inside it:</h4>
+    <div class="span-demo-area">
+      The exam is <span style="background:#fff3cd; border:1.5px solid #ffc107; border-radius:4px; padding:0.1rem 0.5rem; font-weight:800; color:#856404">tomorrow</span> and I am studying <span style="background:#d1e7dd; border:1.5px solid #0f5132; border-radius:4px; padding:0.1rem 0.5rem; font-weight:800; color:#0f5132">HTML</span>, <span style="background:#cff4fc; border:1.5px solid #0dcaf0; border-radius:4px; padding:0.1rem 0.5rem; font-weight:800; color:#055160">CSS</span>, and <span style="background:#ffe8e8; border:1.5px solid #c92a2a; border-radius:4px; padding:0.1rem 0.5rem; font-weight:800; color:#c92a2a">JavaScript</span>. I will pass! 💪
+    </div>
+    <p style="font-size:0.82rem; color:#7048e8; font-weight:700">⬆️ All 4 coloured words use &lt;span&gt; — they stay on the same line as the text!</p>
+
+    <div style="margin-top:1rem">
+      <p style="font-size:0.85rem; font-weight:700; margin-bottom:0.5rem">Now using &lt;div&gt; for each word — see how each goes to new line:</p>
+      <div style="background:#fff3cd; border:1.5px solid #ffc107; border-radius:4px; padding:0.4rem 0.8rem; font-weight:800; color:#856404; margin:0.3rem 0">tomorrow</div>
+      <div style="background:#d1e7dd; border:1.5px solid #0f5132; border-radius:4px; padding:0.4rem 0.8rem; font-weight:800; color:#0f5132; margin:0.3rem 0">HTML</div>
+      <div style="background:#ffe8e8; border:1.5px solid #c92a2a; border-radius:4px; padding:0.4rem 0.8rem; font-weight:800; color:#c92a2a; margin:0.3rem 0">JavaScript</div>
+      <p style="font-size:0.82rem; color:#c92a2a; font-weight:700">⬆️ Each div forces a new line — you can't use this inside a sentence!</p>
+    </div>
+  </div>
+
+  <div class="callout c-trap">
+    <strong>🚨 Key Rule — When to use span vs div</strong>
+    Use <code>&lt;span&gt;</code> when you want to style something <strong>inside a line of text</strong> without breaking the flow.<br>
+    Use <code>&lt;div&gt;</code> when you want to group a <strong>whole section or block</strong> of content.<br><br>
+    Wrong ❌: <code>&lt;div&gt;Hello &lt;div&gt;World&lt;/div&gt; today&lt;/div&gt;</code> ← div breaks the line<br>
+    Right ✅: <code>&lt;p&gt;Hello &lt;span&gt;World&lt;/span&gt; today&lt;/p&gt;</code> ← span keeps it inline
+  </div>
+
+</div>
+
+<!-- QUICK SUMMARY -->
+<div class="topic" style="background: linear-gradient(135deg, #1a1a2e, #2d2d5e); color: white; border-color: #3b5bdb">
+  <div class="topic-header" style="border-color: rgba(255,255,255,0.1)">
+    <div class="topic-icon">⚡</div>
+    <div>
+      <h2 style="color:#89b4fa">Quick Summary — Remember These!</h2>
+    </div>
+  </div>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem">
+    <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:1rem; font-size:0.85rem">
+      <strong style="color:#f38ba8; display:block; margin-bottom:0.5rem">📋 Forms</strong>
+      <span style="color:#cdd6f4">• &lt;form&gt; wraps everything<br>• action = where data goes<br>• method = get (visible) or post (hidden)<br>• checkbox = pick MANY<br>• radio (same name) = pick ONE<br>• label for="id" links to input</span>
+    </div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:1rem; font-size:0.85rem">
+      <strong style="color:#a6e3a1; display:block; margin-bottom:0.5rem">📦 Containers</strong>
+      <span style="color:#cdd6f4">• div = no meaning, just layout<br>• section = themed group of content<br>• article = standalone piece<br>• header/footer/nav = structural<br>• span = inline, no meaning</span>
+    </div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:1rem; font-size:0.85rem">
+      <strong style="color:#89dceb; display:block; margin-bottom:0.5rem">🔗 Connecting CSS</strong>
+      <span style="color:#cdd6f4">• Inline: style="" on the tag<br>• Internal: &lt;style&gt; in &lt;head&gt;<br>• External: &lt;link href="x.css"&gt; ← BEST<br>• Priority: Inline > Internal > External</span>
+    </div>
+    <div style="background:rgba(255,255,255,0.08); border-radius:10px; padding:1rem; font-size:0.85rem">
+      <strong style="color:#cba6f7; display:block; margin-bottom:0.5rem">✏️ Block vs Inline</strong>
+      <span style="color:#cdd6f4">• Block = new line, full width (div, p, h1)<br>• Inline = same line, own width (span, a, b)<br>• span = style inside text<br>• div = style a section/group<br>• Wrong: div inside a sentence ❌<br>• Right: span inside a sentence ✅</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<footer>
+  Made for your exam 🎯 — Forms · div vs section · CSS Connection · span & Inline — All with live demos!
+</footer>
+
+<script>
+function changeDemo(type) {
+  const el = document.getElementById('demo-target');
+  el.style.transition = 'all 0.3s';
+  if (type === 'blue') {
+    el.style.background = '#e7f0ff';
+    el.style.color = '#1a3580';
+    el.style.border = '2px solid #3b5bdb';
+    el.style.fontSize = '0.88rem';
+    el.style.padding = '1rem';
+    el.textContent = '🎨 CSS changed my background to blue, text to dark blue, added a blue border!';
+  } else if (type === 'green') {
+    el.style.background = '#e6f7ec';
+    el.style.color = '#1a5c2a';
+    el.style.border = '2px solid #2f9e44';
+    el.style.fontSize = '0.88rem';
+    el.style.padding = '1rem';
+    el.textContent = '🌿 CSS changed my background to green, text to dark green, added a green border!';
+  } else if (type === 'big') {
+    el.style.background = '#fff4e0';
+    el.style.color = '#7a3e00';
+    el.style.border = '2px solid #e67700';
+    el.style.fontSize = '1.4rem';
+    el.style.padding = '1.5rem';
+    el.textContent = '⬆️ CSS made my font HUGE! CSS can change font-size, padding, everything!';
+  } else {
+    el.style.background = 'white';
+    el.style.color = '#5a6380';
+    el.style.border = '1.5px solid #dde3f0';
+    el.style.fontSize = '0.88rem';
+    el.style.padding = '1rem';
+    el.textContent = '👈 Click a button to see CSS change my style in real time! This is exactly what CSS does to HTML elements.';
+  }
+}
+</script>
+</body>
+</html>
